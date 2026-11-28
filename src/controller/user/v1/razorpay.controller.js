@@ -301,7 +301,7 @@ exports.RazorpayGetPromotionApplay = async (req, res, next) => {
 exports.RazorapayVerifyPayment = async (req, res, next) => {
     try {
         const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body || {}
-
+         console.log("req.body",req.body)
         if (!razorpay_order_id) {
             return next(CustomeError(400, "Missing razorpay_order_id"));
         }
