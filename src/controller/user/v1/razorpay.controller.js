@@ -301,7 +301,7 @@ exports.RazorpayGetPromotionApplay = async (req, res, next) => {
 exports.RazorapayVerifyPayment = async (req, res, next) => {
     try {
         const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body || {}
-         console.log("req.body",req.body)
+        console.log("req.body", req.body)
         if (!razorpay_order_id) {
             return next(CustomeError(400, "Missing razorpay_order_id"));
         }
@@ -412,38 +412,62 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
 
         const products = await productModel.find({
             sku: { $in: skuArray }
-        }).select("sku packing.weight");
+        }).select("sku packing");
 
-        const productWeightMap = new Map(
+        const productPackingMap = new Map(
             products.map(product => [
                 product.sku,
-                Number(product.packing?.weight) || 0
+                {
+                    weight: Number(product.packing?.weight) || 0,
+                    width: Number(product.packing?.w) || 0,
+                    height: Number(product.packing?.h) || 0,
+                    length: Number(product.packing?.l) || 0
+                }
             ])
         );
 
-        const totalWeight = checkoutOrder.line_items.reduce((total, item) => {
-            const weight = productWeightMap.get(item.sku) || 0;
-            return total + (weight * Number(item.quantity || 0));
-        }, 0);
+        const totalWeight = checkoutOrder.line_items.reduce(
+            (total, item) => {
+                const packing = productPackingMap.get(item.sku);
 
-
-        const totalWidth = checkoutOrder.line_items.reduce((total, item) => {
-            const width = productWeightMap.get(item.sku)?.width || 0;
-            return total + (width * Number(item.quantity || 0));
-        }, 0);
-
-        const totalHeight = checkoutOrder.line_items.reduce((total, item) => {
-            const height = productWeightMap.get(item.sku)?.height || 0;
-            return total + (height * Number(item.quantity || 0));
-        }, 0);
-
-        const totalLength = checkoutOrder.line_items.reduce((total, item) => {
-            const length = productWeightMap.get(item.sku)?.length || 0;
-            return total + (length * Number(item.quantity || 0));
-        }, 0);
+                return total +
+                    (packing?.weight || 0) * Number(item.quantity || 0);
+            },
+            0
+        );
 
         const totalQuantity = checkoutOrder.line_items.reduce(
             (total, item) => total + Number(item.quantity || 0),
+            0
+        );
+
+        const totalWidth = checkoutOrder.line_items.reduce(
+            (total, item) => {
+                const packing = productPackingMap.get(item.sku);
+
+                return total +
+                    (packing?.width || 0) * Number(item.quantity || 0);
+            },
+            0
+        );
+
+        const totalHeight = checkoutOrder.line_items.reduce(
+            (total, item) => {
+                const packing = productPackingMap.get(item.sku);
+
+                return total +
+                    (packing?.height || 0) * Number(item.quantity || 0);
+            },
+            0
+        );
+
+        const totalLength = checkoutOrder.line_items.reduce(
+            (total, item) => {
+                const packing = productPackingMap.get(item.sku);
+
+                return total +
+                    (packing?.length || 0) * Number(item.quantity || 0);
+            },
             0
         );
 
@@ -454,7 +478,7 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
         const packageDetails = {
             pincode: shippingAddress.zipcode,
             weight: totalWeight,
-            cod: is_cod ? 1 : 0,
+            cod: is_cod ? 1 : 0
         };
 
 
@@ -516,7 +540,7 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
             height,
             weight: totalWeight
         }
-console.log(createorderData)
+        console.log(createorderData)
 
         const confirmshiproketorderData = await CreatOrderINShiproket(createorderData)
 
