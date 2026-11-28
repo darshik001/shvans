@@ -98,6 +98,7 @@ exports.RazorpayPaymentOrder = async (req, res, next) => {
 
 
     } catch (error) {
+        console.log(error)
         return next(error)
     }
 }
@@ -278,7 +279,7 @@ exports.RazorpayGetPromotionApplay = async (req, res, next) => {
         }
 
         await checkoutModel.findByIdAndUpdate(checkoutorder._id, { coupon_id: promotion._id })
-        const value = promotion.value_type == "fixed_amount" ? promotion.value * 100 :( ((checkoutorder.line_items_total / 100) * promotion.value) / 100) * 100
+        const value = promotion.value_type == "fixed_amount" ? promotion.value * 100 : (((checkoutorder.line_items_total / 100) * promotion.value) / 100) * 100
         const promotionData = {
             reference_id: promotion._id,
             type: "coupon",
@@ -515,7 +516,7 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
             height,
             weight: totalWeight
         }
-
+console.log(createorderData)
 
         const confirmshiproketorderData = await CreatOrderINShiproket(createorderData)
 
