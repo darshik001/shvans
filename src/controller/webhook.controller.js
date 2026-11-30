@@ -8,12 +8,10 @@ exports.RazorpayRefundWebhook = async (req, res, next) => {
         const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
 
         const signature = req.headers["x-razorpay-signature"];
-
+     
         if (!signature) {
-            return res.status(400).json({
-                success: false,
-                message: "Razorpay webhook signature missing",
-            });
+            return next(CustomeError(400,"Razorpay webhook signature missing"))
+
         }
 
         // req.body is currently an Object
