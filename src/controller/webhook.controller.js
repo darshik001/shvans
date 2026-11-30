@@ -37,7 +37,6 @@ exports.RazorpayRefundWebhook = async (req, res, next) => {
         }
 
         const body = Buffer.isBuffer(req.body) ? JSON.parse(req.body.toString("utf8")) : req.body;
-        console.log(body)
 
         if (body.event === 'refund.created') {
             await orderModel.findOneAndUpdate({ "paymentData.razorpay_payment_id": body.payload.refund.entity?.payment_id, "refundData.status": "pending" }, { $set: { "refund.status": "pending" } }, { returnDocument: 'after' });

@@ -8,7 +8,7 @@ const { ShiprocketCancel, ShiproketReturnCreate } = require("../../../services/s
 exports.UserGetOrder = async (req, res, next) => {
     try {
         const userId = req.user._id
-        const orders = await orderModel.find({ userId: userId }).sort({ createdAt: -1 });
+        const orders = await orderModel.find({ userId: userId }).sort({ createdAt: 1 });
         return res.status(200).json({ success: true, message: 'Order Get Successfully', orders })
     } catch (error) {
         return next(error)
