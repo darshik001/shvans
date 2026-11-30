@@ -8,9 +8,19 @@ exports.RazorpayRefundWebhook = async (req, res, next) => {
         const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
 
         const signature = req.headers["x-razorpay-signature"];
-     
+
+
+
+        console.log("Webhook Debug:", {
+            headerKeys: Object.keys(req.headers),
+            signatureReceived: Boolean(signature),
+            secretConfigured: Boolean(webhookSecret),
+            userAgent: req.headers["user-agent"],
+            contentType: req.headers["content-type"],
+            isRawBody: Buffer.isBuffer(req.body)
+        });
         if (!signature) {
-            return next(CustomeError(400,"Razorpay webhook signature missing"))
+            return next(CustomeError(400, "Razorpay webhook signature missing"))
 
         }
 
