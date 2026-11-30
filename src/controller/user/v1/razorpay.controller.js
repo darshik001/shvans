@@ -419,9 +419,9 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
                 product.sku,
                 {
                     weight: Number(product.packing?.weight) || 0,
-                    width: Number(product.packing?.w) || 0,
-                    height: Number(product.packing?.h) || 0,
-                    length: Number(product.packing?.l) || 0
+                    width: Number(product.packing?.width) || 0,
+                    height: Number(product.packing?.height) || 0,
+                    length: Number(product.packing?.length) || 0
                 }
             ])
         );
@@ -444,7 +444,6 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
         const totalWidth = checkoutOrder.line_items.reduce(
             (total, item) => {
                 const packing = productPackingMap.get(item.sku);
-
                 return total +
                     (packing?.width || 0) * Number(item.quantity || 0);
             },
@@ -454,7 +453,6 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
         const totalHeight = checkoutOrder.line_items.reduce(
             (total, item) => {
                 const packing = productPackingMap.get(item.sku);
-
                 return total +
                     (packing?.height || 0) * Number(item.quantity || 0);
             },
@@ -464,7 +462,6 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
         const totalLength = checkoutOrder.line_items.reduce(
             (total, item) => {
                 const packing = productPackingMap.get(item.sku);
-
                 return total +
                     (packing?.length || 0) * Number(item.quantity || 0);
             },
@@ -742,6 +739,8 @@ exports.CreateCODOrder = async (req, res, next) => {
             weight: totalWeight,
             cod: 1
         };
+
+        console.log("packageDetails", packageDetails)
 
         const srRes = await getshippingcharg(packageDetails);
 
