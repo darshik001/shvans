@@ -139,7 +139,7 @@ exports.RazorpayShippingInfo = async (req, res) => {
             const weight = productWeightMap.get(item.sku) || 0;
             return total + (weight * Number(item.quantity || 0));
         }, 0);
-        console.log(totalWeight)
+        
         const DEFAULT_WEIGHT_KG = totalWeight || "0.5"; // Parcel nu average weight (in kg)
 
         // Razorpay multiple addresses mokali shake chhe, darek address mate rates process karo
@@ -531,7 +531,7 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
             giftwrap_charges: 0,
             transaction_charges: 0,
             total_discount: discount,
-            sub_total: total,
+            sub_total: total + shippingcharges - discount,
             length,
             breadth: width,
             height,
