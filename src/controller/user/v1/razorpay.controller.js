@@ -139,7 +139,7 @@ exports.RazorpayShippingInfo = async (req, res) => {
             const weight = productWeightMap.get(item.sku) || 0;
             return total + (weight * Number(item.quantity || 0));
         }, 0);
-        
+
         const DEFAULT_WEIGHT_KG = totalWeight || "0.5"; // Parcel nu average weight (in kg)
 
         // Razorpay multiple addresses mokali shake chhe, darek address mate rates process karo
@@ -300,8 +300,9 @@ exports.RazorpayGetPromotionApplay = async (req, res, next) => {
 
 exports.RazorapayVerifyPayment = async (req, res, next) => {
     try {
-        const { razorpay_order_id, razorpay_payment_id, razorpay_signature,line_items_total } = req.body || {}
+        const { razorpay_order_id, razorpay_payment_id, razorpay_signature, line_items_total } = req.body || {}
         console.log("req.body", req.body)
+        console.log("req..body.line_items_total", line_items_total)
         if (!razorpay_order_id) {
             return next(CustomeError(400, "Missing razorpay_order_id"));
         }
@@ -382,7 +383,7 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
 
         const discount = (promotion.value || 0) / 100;
         const coupponId = promotion.reference_id || null;
-        const shippingcharges =  shipping_fee;
+        const shippingcharges = shipping_fee;
         const total = paymentOrderData.amount / 100;
 
         // 🛠️ FIX: Proper tracking properties assignment block
@@ -396,7 +397,7 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
                 completeAt: Date.now()
             };
         } else {
-            shippingcharges +=cod_fee;
+            shippingcharges += cod_fee;
             paymentData = {
                 method: "cod",
                 razorpay_order_id,
@@ -532,13 +533,13 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
             giftwrap_charges: 0,
             transaction_charges: 0,
             total_discount: discount,
-            sub_total: line_items_total,
+            sub_total: total,
             length,
             breadth: width,
             height,
             weight: totalWeight
         }
-        
+
 
         const confirmshiproketorderData = await CreatOrderINShiproket(createorderData)
 
