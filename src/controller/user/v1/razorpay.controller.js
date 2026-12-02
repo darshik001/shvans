@@ -300,9 +300,9 @@ exports.RazorpayGetPromotionApplay = async (req, res, next) => {
 
 exports.RazorapayVerifyPayment = async (req, res, next) => {
     try {
-        const { razorpay_order_id, razorpay_payment_id, razorpay_signature, line_items_total } = req.body || {}
+        const { razorpay_order_id, razorpay_payment_id, razorpay_signature,  } = req.body || {}
         console.log("req.body", req.body)
-        console.log("req..body.line_items_total", line_items_total)
+        
         if (!razorpay_order_id) {
             return next(CustomeError(400, "Missing razorpay_order_id"));
         }
@@ -337,7 +337,7 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
         const shippingAddress = magicCustomer.shipping_address || null;
 
         const promotion = (paymentOrderData.promotions && paymentOrderData.promotions[0]) || {};
-
+        
         // 🛠️ Subunits to Rupees safety block with fallbacks fixed
         const cod_fee = (paymentOrderData.cod_fee || 0) / 100;
         const shipping_fee = (paymentOrderData.shipping_fee || 0) / 100;
@@ -384,7 +384,7 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
         const discount = (promotion.value || 0) / 100;
         const coupponId = promotion.reference_id || null;
         const shippingcharges = shipping_fee;
-        const total = paymentOrderData.amount / 100;
+        const total = paymentOrderData.line_items_total / 100;
 
         // 🛠️ FIX: Proper tracking properties assignment block
         let paymentData = {};
