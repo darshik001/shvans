@@ -104,7 +104,7 @@ exports.ShiproketWebhook = async (req, res, next) => {
                     // razorpay refund
 
                     const option = {
-                        amount: order.total * 100,
+                        amount: (order.total + order.shippingcharges - order.discount) * 100,
                         speed: 'normal',
                         receipt: `RE_${order.orderNumber}`,
                         notes: {
@@ -166,7 +166,7 @@ exports.ShiproketWebhook = async (req, res, next) => {
                     // razorpay refund
 
                     const option = {
-                        amount: order.total * 100,
+                        amount: (order.total + order.shippingcharges - order.discount) * 100,
                         speed: 'normal',
                         receipt: `RE_${order.orderNumber}`,
                         notes: {
