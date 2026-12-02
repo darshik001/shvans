@@ -300,7 +300,7 @@ exports.RazorpayGetPromotionApplay = async (req, res, next) => {
 
 exports.RazorapayVerifyPayment = async (req, res, next) => {
     try {
-        const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body || {}
+        const { razorpay_order_id, razorpay_payment_id, razorpay_signature,line_items_total } = req.body || {}
         console.log("req.body", req.body)
         if (!razorpay_order_id) {
             return next(CustomeError(400, "Missing razorpay_order_id"));
@@ -382,7 +382,7 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
 
         const discount = (promotion.value || 0) / 100;
         const coupponId = promotion.reference_id || null;
-        const shippingcharges = cod_fee + shipping_fee;
+        const shippingcharges =  shipping_fee;
         const total = paymentOrderData.amount / 100;
 
         // 🛠️ FIX: Proper tracking properties assignment block
@@ -396,6 +396,7 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
                 completeAt: Date.now()
             };
         } else {
+            shippingcharges +=cod_fee;
             paymentData = {
                 method: "cod",
                 razorpay_order_id,
@@ -531,13 +532,13 @@ exports.RazorapayVerifyPayment = async (req, res, next) => {
             giftwrap_charges: 0,
             transaction_charges: 0,
             total_discount: discount,
-            sub_total: total + shippingcharges - discount,
+            sub_total: line_items_total,
             length,
             breadth: width,
             height,
             weight: totalWeight
         }
-        console.log(createorderData)
+        
 
         const confirmshiproketorderData = await CreatOrderINShiproket(createorderData)
 
